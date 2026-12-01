@@ -3,13 +3,13 @@ package com.mitas.ppnam.station4aa.domain.model
 /**
  * Device configuration.
  *
- * The broker defaults are the deployment's dev broker — `wss://mqtt.sysone.co.za:443/`, WebSocket
- * over TLS with a verified certificate and **no base path**. The contract
- * (`C:\Dev\Clients\PPNAM\Windows\PPNAM-Station-4\DOCS\Station4_Wastage_MQTT_Contract.md` §3) names
- * `ppnam-mqtt:1883` as the nominal default but records this as the actual dev broker, and notes
- * that a broker published through an HTTP front door accepts only the WebSocket transport. All of
- * it remains operator-editable in Settings because the contract calls the broker
- * "deployment-configured".
+ * ### Default broker: the Mitas site broker
+ *
+ * A freshly installed handheld connects to the site broker — `mqtt://10.50.50.1:1883`, plain TCP
+ * (no WebSocket, no TLS) — as `Mitas`, without being configured by hand. Every field stays
+ * editable in Settings, and a value saved there wins over these defaults. Be aware of what the
+ * default credential trades away: it is an APK constant shipped to every device, readable by
+ * anyone who unpacks the APK, so it is only as safe as the broker ACL behind it.
  *
  * The device id is deliberately NOT a setting any more: per the fleet MQTT base standard §2 it
  * is derived on-device (`scanner_` + hashed hardware id — see
@@ -23,22 +23,18 @@ package com.mitas.ppnam.station4aa.domain.model
  * contract now requires exactly this — §17.45: "Settings exposes no topic to configure" — having
  * deleted its own Collection topic field in the same release.
  *
- * The broker credentials now carry the deployment's shared `admin` default so a freshly imaged
- * handheld connects without being configured by hand. Be aware of what that trades away: a default
- * credential is an APK constant shipped to every device, readable by anyone who unpacks the APK,
- * so it is only as safe as the broker ACL behind it. Give the handhelds their own scoped broker
- * account before this leaves a dev deployment.
- * [com.mitas.ppnam.station4aa.data.security.SecureCredentialStore] still holds the password
+ * The password is never persisted in this form:
+ * [com.mitas.ppnam.station4aa.data.security.SecureCredentialStore] holds the password
  * encrypted under an Android Keystore key; this field carries it in memory only, between being
  * read out of that store and being handed to the MQTT client.
  */
 data class AppSettings(
-    val mqttHost: String = "mqtt.sysone.co.za",
-    val mqttPort: Int = 443,
-    val mqttUseWebSocket: Boolean = true,
-    val mqttUseTls: Boolean = true,
-    val mqttUsername: String = "admin",
-    val mqttPassword: String = "admin",
+    val mqttHost: String = "10.50.50.1",
+    val mqttPort: Int = 1883,
+    val mqttUseWebSocket: Boolean = false,
+    val mqttUseTls: Boolean = false,
+    val mqttUsername: String = "Mitas",
+    val mqttPassword: String = "Mit@s007",
     /** Inactivity auto sign-out in minutes, 0 = never (Station 1's policy, audit static-05). */
     val autoSignOutMinutes: Int = AutoSignOut.DEFAULT_MINUTES,
 ) {
